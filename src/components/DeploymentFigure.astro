@@ -1,0 +1,29 @@
+---
+import { asset } from '../data/project';
+import StagedFigure from './StagedFigure.astro';
+
+const source = asset('figures/method.png?v=20261201b');
+// Partition the original image; connector arrows belong to the receiving stage.
+const stages = [
+  { name: 'inputs', path: 'M0 0H504V1030H0Z', x: 0, y: 0, width: 504, height: 1030, delay: 0, duration: 560 },
+  { name: 'generation', path: 'M504 0H1166V389H1155V406H1166V676H504Z', x: 504, y: 0, width: 662, height: 676, delay: 500, duration: 620 },
+  { name: 'selection', path: 'M1166 0H1774V676H1166V406H1155V389H1166Z', x: 1155, y: 0, width: 619, height: 676, delay: 1150, duration: 620 },
+  { name: 'execution', path: 'M504 676H1774V1030H504Z', x: 504, y: 676, width: 1270, height: 354, delay: 1950, duration: 680, vertical: true },
+];
+const flows = [
+  { path: 'M506 396H540', delay: 420, duration: 380, color: '#587487' },
+  { path: 'M735 396H754', delay: 900, duration: 380, color: '#587487' },
+  { path: 'M1157 397.5H1188', delay: 1030, duration: 380, color: '#587487' },
+  { path: 'M1602 681V702', delay: 1900, duration: 450, color: '#168f94' },
+  { path: 'M1307 816H1347', delay: 2400, duration: 500, color: '#168f94' },
+];
+// All three candidates appear together: the model generates them in one batch.
+// Selection emphasis follows evaluation, and traces the existing 2× outlines.
+const highlights = [
+  { x: 760, y: 325, width: 393.1, height: 142, radius: 10, delay: 1640, duration: 960 },
+  { x: 1690, y: 604, width: 68, height: 44, radius: 6, delay: 1640, duration: 960 },
+  { x: 760, y: 776, width: 540, height: 76, radius: 10, delay: 2460, duration: 540 },
+];
+---
+
+<StagedFigure id="deployment" source={source} width={1774} height={1030} stages={stages} flows={flows} highlights={highlights} figureClass="method-figure deployment-figure" label="Enlarge the method figure" caption="Multi-speed action generation and motion-aware speed selection." alt="SpeedWAM pipeline illustrated with real-robot speed conditions: generate 1×, 2× and 3× action candidates, evaluate their motion descriptors with task context using JEV, then execute the selected 2× chunk and update history" />

@@ -1,0 +1,61 @@
+name: Publish website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE_URL: https://speedwam.github.io
+      BASE_PATH: /
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Check destination
+        run: |
+          node --input-type=module <<'NODE'
+          const site = process.env.SITE_URL?.trim();
+          const base = process.env.BASE_PATH?.trim();
+          if (!site || !base) throw new Error('Missing website destination.');
+          const url = new URL(site);
+          if (url.protocol !== 'https:' || url.username || url.password ||
+              url.search || url.hash || url.pathname !== '/') {
+            throw new Error('SITE_URL must be an HTTPS origin, without a path.');
+          }
+          if (!/^\/(?:[A-Za-z0-9._-]+\/)?$/.test(base) || base === '/./' || base === '/../') {
+            throw new Error('BASE_PATH must be / or /repository-name/.');
+          }
+          NODE
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

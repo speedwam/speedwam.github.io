@@ -1,0 +1,16 @@
+---
+const sections = [
+  { id: 'abstract', label: 'Abstract' },
+  { id: 'real-demonstrations', label: 'Demos' },
+  { id: 'method', label: 'Method' },
+  { id: 'results', label: 'Results' },
+  { id: 'motion-examples', label: 'Examples' },
+];
+---
+<nav class="page-navigation" aria-label="Page sections" data-page-navigation>
+  <div class="page-navigation-links">
+    {sections.map(section => <a href={`#${section.id}`}>{section.label}</a>)}
+  </div>
+</nav>
+
+<script src="../scripts/page-navigation.ts"></script>

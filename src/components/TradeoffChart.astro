@@ -1,0 +1,63 @@
+---
+import { tradeoffPoints, tradeoffModes, chartX, chartY } from '../data/tradeoff';
+const yTicks = [86, 90, 94];
+const xTicks = [1, 3, 5];
+const adaptive = tradeoffPoints.find(point => point.adaptive)!;
+---
+
+<figure class="native-tradeoff" data-tradeoff aria-label="Success rate and speedup across 50 RoboTwin tasks">
+  <div class="tradeoff-panels">
+  {tradeoffModes.map(mode => <div
+    class="tradeoff-panel" id={`tradeoff-panel-${mode.key}`}
+    role="group" aria-labelledby={`tradeoff-heading-${mode.key}`} data-tradeoff-panel={mode.key}
+  >
+    <header class="tradeoff-panel-heading">
+      <h4 class="tradeoff-mode-heading" id={`tradeoff-heading-${mode.key}`} title={mode.description}>{mode.title}</h4>
+      <div class="tradeoff-summary" aria-label={`Adaptive ${mode.title.toLowerCase()} speedup: ${adaptive[mode.key].toFixed(2)} times`}>
+        <strong>{adaptive[mode.key].toFixed(2)}<span>×</span></strong>
+        <span class="tradeoff-summary-label">Adaptive speedup</span>
+      </div>
+    </header>
+    <div class="tradeoff-plot">
+      <span class="tradeoff-y-title">Success rate (%)</span>
+      <div class="tradeoff-canvas">
+        <svg class="tradeoff-grid" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-labelledby={`tradeoff-${mode.key}-title tradeoff-${mode.key}-desc`}>
+          <title id={`tradeoff-${mode.key}-title`}>{mode.title} success–speed trade-off</title>
+          <desc id={`tradeoff-${mode.key}-desc`}>{mode.description}. Average success rate versus mean per-task speedup relative to fixed 1×. Adaptive has {adaptive.success.toFixed(2)}% success and {adaptive[mode.key].toFixed(2)}× speedup. Fixed higher speeds finish faster. The success-rate axis spans 85% to 94.5%.</desc>
+          {yTicks.map(tick => <line class="tradeoff-gridline" x1="0" x2="100" y1={chartY(tick)} y2={chartY(tick)} vector-effect="non-scaling-stroke" />)}
+          <line class="tradeoff-baseline" x1="0" x2="100" y1="100" y2="100" vector-effect="non-scaling-stroke" />
+          <path class="tradeoff-adaptive-guide" d={`M0 ${chartY(adaptive.success)}H${chartX(adaptive[mode.key])}V100`} vector-effect="non-scaling-stroke" aria-hidden="true" />
+          <polyline class="tradeoff-fixed-line" points={tradeoffPoints.filter(point => !point.adaptive).map(point => `${chartX(point[mode.key])},${chartY(point.success)}`).join(' ')} vector-effect="non-scaling-stroke" />
+        </svg>
+        {yTicks.map(tick => <span class="tradeoff-y-tick" style={`top:${chartY(tick)}%`}>{tick}</span>)}
+        {xTicks.map(tick => <span class="tradeoff-x-tick" style={`left:${chartX(tick)}%`}>{tick}×</span>)}
+        {tradeoffPoints.map(point => <div
+          class:list={['tradeoff-point', { 'is-adaptive': point.adaptive, 'is-fastest': point.id === 'fixed12' }]}
+          style={`left:${chartX(point[mode.key])}%;top:${chartY(point.success)}%`}
+        >
+          <button type="button" class="tradeoff-point-button"
+            aria-label={`${point.name}: ${point.success.toFixed(2)}% average success, ${point[mode.key].toFixed(2)} times ${mode.title.toLowerCase()} speedup relative to 1×`}
+            data-tradeoff-point={point.id} data-name={point.name}
+            data-success={point.success} data-speedup={point[mode.key]}
+            data-mode-title={mode.title}
+          ><span class="tradeoff-point-dot" aria-hidden="true"></span></button>
+          <span class="tradeoff-point-label" aria-hidden="true">{point.label}</span>
+        </div>)}
+      </div>
+      <span class="tradeoff-x-title">Average per-task speedup</span>
+      <div class="tradeoff-tooltip" id={`tradeoff-tooltip-${mode.key}`} role="tooltip" hidden>
+        <strong data-tooltip-name></strong>
+        <span><span data-tooltip-success></span> success</span>
+        <span><span data-tooltip-speedup></span> speedup vs. 1×</span>
+      </div>
+    </div>
+  </div>)}
+  </div>
+
+  <figcaption class="tradeoff-legend">
+    <span><i class="tradeoff-legend-fixed" aria-hidden="true"></i>Fixed-speed</span>
+    <span><i class="tradeoff-legend-adaptive" aria-hidden="true"></i>Adaptive</span>
+  </figcaption>
+</figure>
+
+<script src="../scripts/tradeoff.ts"></script>

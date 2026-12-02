@@ -1,0 +1,109 @@
+---
+import motionExamples from '../data/motion-examples.json';
+import { asset } from '../data/project';
+
+const points = (items: number[][]) => items.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
+---
+
+<section class="wide motion-examples" aria-labelledby="motion-examples-title" id="motion-examples">
+  <div class="section-heading">
+    <h2 id="motion-examples-title">Candidate motions</h2>
+  </div>
+
+  <div class="examples-list">
+    {motionExamples.cases.map(example => (
+      <article class="motion-example" data-motion-example aria-labelledby={`example-${example.id}`}>
+        <div class="example-heading">
+          <h3 id={`example-${example.id}`}>{example.title}</h3>
+        </div>
+        <div class="candidate-grid">
+          {example.candidates.map(candidate => {
+            const selected = candidate.speed === example.selectedSpeed;
+            const clipId = `clip-${example.id}-${candidate.speed}`;
+            return (
+              <figure class:list={['candidate', { 'candidate-selected': selected }]}>
+                <figcaption class="candidate-label">
+                  <span class="candidate-speed">{candidate.speed}×</span>
+                  {selected && <span class="selected-label"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>Selected</span>}
+                </figcaption>
+                <div class="candidate-scene" style={`aspect-ratio:${example.viewBox[0]} / ${example.viewBox[1]}`}>
+                  <svg class="candidate-visual" viewBox={`0 0 ${example.viewBox[0]} ${example.viewBox[1]}`} role="img" aria-label={`${example.title}, ${candidate.speed}× candidate${selected ? ', selected' : ''}. Proposed end-effector path; final gripper pose where visible.`}>
+                    <defs><clipPath id={clipId}><rect width={example.viewBox[0]} height={example.viewBox[1]} /></clipPath></defs>
+                    <g clip-path={`url(#${clipId})`}>
+                      <image href={asset(`media/motion-examples/${example.background}`)} width={example.viewBox[0]} height={example.viewBox[1]} />
+                      {candidate.paths.map(path => (
+                        <g class:list={['arm-path', `arm-${path.arm}`]}>
+                          <polyline class="path-halo" points={points(path.points)} pathLength="1" />
+                          <polyline class="proposed-path" points={points(path.points)} pathLength="1" />
+                          {path.startVisible && <circle class="path-start" cx={path.points[0][0]} cy={path.points[0][1]} r="2.1" />}
+                          <g class="path-end">
+                            {path.endpointGlyph.map(line => <polyline class="gripper-halo" points={points(line)} />)}
+                            {path.endpointGlyph.map(line => <polyline class="gripper-mark" points={points(line)} />)}
+                            {path.boundaryArrows.map(arrow => {
+                              const [x1,y1] = arrow.from;
+                              const [x2,y2] = arrow.to;
+                              const angle = Math.atan2(y2-y1,x2-x1);
+                              const back = 4.1; const half = 2.3;
+                              const x = x2-back*Math.cos(angle); const y=y2-back*Math.sin(angle);
+                              return <polygon class="boundary-arrow" points={`${x2},${y2} ${x+half*Math.sin(angle)},${y-half*Math.cos(angle)} ${x-half*Math.sin(angle)},${y+half*Math.cos(angle)}`} />;
+                            })}
+                          </g>
+                        </g>
+                      ))}
+                    </g>
+                  </svg>
+                </div>
+              </figure>
+            );
+          })}
+        </div>
+      </article>
+    ))}
+  </div>
+  <p class="sr-only">Recorded RoboTwin candidate paths, revealed in target order. The animation illustrates proposed motion, not real-time execution.</p>
+</section>
+
+<script>
+  import '../scripts/motion-examples';
+</script>
+
+<style>
+  .examples-list { display: grid; gap: 40px; }
+  .example-heading { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+  .example-heading::after { content: ''; flex: 1; height: 1px; background: var(--grid); }
+  .example-heading h3 { margin: 0; font-size: 18px; font-weight: 550; line-height: 1.5; letter-spacing: -.015em; }
+  .candidate-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .candidate { min-width: 0; border: 1px solid transparent; border-radius: 9px; overflow: hidden; background: #fff; }
+  .candidate-selected { border-color: var(--accent); }
+  .candidate-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 42px; padding: 0 12px; margin: 0; text-align: left; }
+  .candidate-speed { color: var(--muted); font-size: 16px; font-weight: 550; line-height: 1; }
+  .candidate-selected .candidate-label { background: var(--accent-soft); }
+  .candidate-selected .candidate-speed { color: var(--accent); }
+  .selected-label { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-size: 13px; font-weight: 550; line-height: 1; }
+  .candidate-scene { background: var(--surface-soft); border-radius: 6px; overflow: hidden; }
+  .candidate-selected .candidate-scene { border-radius: 0; }
+  .candidate-visual { display: block; width: 100%; height: 100%; }
+  .arm-left { color: #376c94; }
+  .arm-right { color: #9a6547; }
+  .path-halo, .proposed-path, .gripper-halo, .gripper-mark { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .path-halo { stroke: #fff; stroke-width: 3.8; stroke-opacity: .9; }
+  .proposed-path { stroke: currentColor; stroke-width: 1.8; }
+  .path-start { fill: #fff; stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .gripper-halo { stroke: #fff; stroke-width: 4.4; }
+  .gripper-mark { stroke: currentColor; stroke-width: 2; }
+  .boundary-arrow { fill: currentColor; stroke: #fff; stroke-width: .6; }
+  .is-animated .proposed-path, .is-animated .path-halo { stroke-dasharray: 1; animation: trace-path 4.8s linear infinite both; }
+  .is-animated .path-end { animation: trace-end 4.8s linear infinite both; }
+  .is-paused .proposed-path, .is-paused .path-halo, .is-paused .path-end { animation-play-state: paused; }
+  @keyframes trace-path { 0%, 3% { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } 33%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes trace-end { 0%, 31% { opacity: 0; } 36%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  @media (max-width: 700px) {
+    .candidate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .examples-list { gap: 28px; }
+    .candidate-label { height: 38px; padding: 0 10px; }
+    .example-heading h3 { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .is-animated .proposed-path, .is-animated .path-halo, .is-animated .path-end { animation: none; opacity: 1; stroke-dashoffset: 0; }
+  }
+</style>

@@ -1,0 +1,106 @@
+---
+interface Props {
+  id: string;
+  source: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+  label: string;
+  figureClass: string;
+  stages: {
+    name: string;
+    path: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    delay: number;
+    duration: number;
+    vertical?: boolean;
+  }[];
+  flows?: { path: string; delay: number; duration: number; color: string }[];
+  highlights?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    radius: number;
+    delay: number;
+    duration: number;
+  }[];
+}
+const { id, source, width, height, alt, caption, label, figureClass, stages, flows = [], highlights = [] } = Astro.props;
+const timing = (item: { delay: number; duration: number }) => `--effect-delay:${item.delay}ms;--effect-duration:${item.duration}ms`;
+const sequenceDuration = Math.max(...[...stages, ...flows, ...highlights].map(item => item.delay + item.duration));
+---
+
+<figure class:list={[figureClass, 'staged-figure']} data-staged-figure style={`--sequence-duration:${sequenceDuration}ms`}>
+  <button class="figure-open" data-zoom-src={source} data-zoom-caption={caption} aria-label={label}>
+    <img class="staged-original" src={source} width={width} height={height} alt={alt} loading="lazy" />
+    <svg class="staged-reveal staged-animated" viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
+      <defs>
+        {stages.map(stage => <>
+          <clipPath id={`${id}-clip-${stage.name}`}><path d={stage.path} /></clipPath>
+          <clipPath id={`${id}-wipe-${stage.name}`}>
+            <rect class:list={['staged-wipe', 'staged-animated', { 'is-vertical': stage.vertical }]}
+              x={stage.x} y={stage.y} width={stage.width} height={stage.height} style={timing(stage)} />
+          </clipPath>
+        </>)}
+      </defs>
+      {stages.map(stage => <g clip-path={`url(#${id}-clip-${stage.name})`}>
+        <g class="staged-module staged-animated" data-stage={stage.name} style={timing(stage)} clip-path={`url(#${id}-wipe-${stage.name})`}>
+          <image href={source} width={width} height={height} />
+        </g>
+      </g>)}
+      {flows.map(flow => <path class="staged-flow staged-animated" d={flow.path} pathLength="1"
+        fill="none" stroke={flow.color} stroke-width="1.8" stroke-linecap="round"
+        vector-effect="non-scaling-stroke" style={timing(flow)} />)}
+      {highlights.map(highlight => <rect class="staged-highlight staged-animated"
+        x={highlight.x} y={highlight.y} width={highlight.width} height={highlight.height} rx={highlight.radius}
+        fill="none" stroke="#12898c" stroke-width="1.8" vector-effect="non-scaling-stroke" style={timing(highlight)} />)}
+    </svg>
+  </button>
+</figure>
+
+<script>
+  import '../scripts/staged-figures';
+</script>
+
+<style>
+  .staged-figure .figure-open { position: relative; }
+  .staged-original { position: relative; }
+  .staged-reveal { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .is-running .staged-original { opacity: .24; }
+  .is-running .staged-reveal { display: block; animation: diagram-sequence var(--sequence-duration) linear both; }
+  .staged-wipe { transform-box: fill-box; transform-origin: 0 0; }
+  .is-running .staged-wipe { animation: reveal-across var(--effect-duration) cubic-bezier(.22, 1, .36, 1) var(--effect-delay) both; }
+  .is-running .staged-wipe.is-vertical { animation-name: reveal-down; }
+  .is-running .staged-module { animation: reveal-module var(--effect-duration) ease-out var(--effect-delay) both; }
+  .staged-flow { stroke-dasharray: 1; }
+  .is-running .staged-flow { animation: trace-connection var(--effect-duration) ease-in-out var(--effect-delay) both; }
+  .is-running .staged-highlight { animation: select-chunk var(--effect-duration) ease-in-out var(--effect-delay) both; }
+  .is-paused .staged-animated { animation-play-state: paused; }
+  .is-complete .staged-original, .staged-figure:focus-within .staged-original { opacity: 1; }
+  .is-complete .staged-reveal, .staged-figure:focus-within .staged-reveal { display: none; }
+  /* The SVG's own clock completes only after every reveal, arrow, and emphasis. */
+  @keyframes diagram-sequence { from { opacity: 1; } to { opacity: 1; } }
+  @keyframes reveal-across { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes reveal-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes reveal-module { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes trace-connection {
+    0% { opacity: 0; stroke-dashoffset: 1; }
+    25% { opacity: .85; }
+    70% { opacity: .85; stroke-dashoffset: 0; }
+    100% { opacity: 0; stroke-dashoffset: 0; }
+  }
+  @keyframes select-chunk {
+    0%, 100% { opacity: 0; }
+    30%, 65% { opacity: .9; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .is-running .staged-original { opacity: 1; }
+    .is-running .staged-reveal { display: none; }
+    .staged-animated { animation: none !important; }
+  }
+</style>

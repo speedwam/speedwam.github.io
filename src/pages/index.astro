@@ -1,0 +1,165 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import TradeoffChart from '../components/TradeoffChart.astro';
+import PageNavigation from '../components/PageNavigation.astro';
+import MotionExamples from '../components/MotionExamples.astro';
+import DeploymentFigure from '../components/DeploymentFigure.astro';
+import TrainingFigure from '../components/TrainingFigure.astro';
+import { project, authors, affiliations, citation, asset } from '../data/project';
+const canonical = new URL(import.meta.env.BASE_URL, Astro.site);
+const socialImage = new URL(asset('media/robot-setup.webp'), Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={`${project.name}: ${project.description}`} />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={`${project.name}: ${project.title}`} />
+  <meta property="og:description" content={project.description} />
+  <meta property="og:image" content={socialImage} />
+  <meta property="og:url" content={canonical} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+  <link rel="preload" href={asset('fonts/inter.woff2')} as="font" type="font/woff2" crossorigin />
+  <title>{project.name}: {project.title}</title>
+</head>
+<body>
+  <a class="skip-link" href="#abstract">Skip to content</a>
+  <main>
+    <header class="project-header" id="top">
+      <svg class="hero-streams" viewBox="0 0 1200 320" fill="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="hero-stream-left" x1="0" y1="0" x2="430" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#739fe2" stop-opacity="0" /><stop offset=".58" stop-color="#7376d6" stop-opacity=".28" /><stop offset="1" stop-color="#7376d6" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="hero-stream-right" x1="790" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#6584d8" stop-opacity="0" /><stop offset=".45" stop-color="#599eaf" stop-opacity=".3" /><stop offset="1" stop-color="#599eaf" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <g stroke="url(#hero-stream-left)" stroke-linecap="round">
+          <path d="M0 110H170C245 110 258 80 337 80H430" pathLength="1" />
+          <path d="M0 137H190C264 137 278 110 345 110H405" pathLength="1" stroke-width="2" />
+          <path d="M55 164H190C245 164 269 148 315 148H380" pathLength="1" />
+        </g>
+        <g stroke="url(#hero-stream-right)" stroke-linecap="round">
+          <path d="M790 83H866C948 83 963 54 1036 54H1200" pathLength="1" />
+          <path d="M815 112H902C979 112 990 87 1070 87H1200" pathLength="1" stroke-width="2" />
+          <path d="M850 143H934C1005 143 1025 123 1092 123H1200" pathLength="1" />
+        </g>
+      </svg>
+      <h1 class="project-heading" aria-label={`${project.name}: ${project.title}`}>
+        <span class="project-name">
+          <span class="wordmark">
+            <svg class="speed-trails" viewBox="0 0 88 64" fill="none" aria-hidden="true" focusable="false">
+              <defs><linearGradient id="wordmark-velocity" x1="3" y1="32" x2="85" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#4287bb" /><stop offset=".55" stop-color="#5865cf" /><stop offset="1" stop-color="#7955b7" /></linearGradient></defs>
+              <path d="M30 10H85L81 15H26Z" fill="url(#wordmark-velocity)" opacity=".4" />
+              <path d="M7 29H72L68 34H3Z" fill="url(#wordmark-velocity)" opacity=".7" />
+              <path d="M22 48H59L55 53H18Z" fill="url(#wordmark-velocity)" />
+            </svg>
+            <span class="wordmark-text"><span class="wordmark-speed">Speed</span><span class="wordmark-wam">WAM</span></span>
+          </span>
+        </span>
+        <span class="project-title"><span class="title-line"><span class="title-lead">Motion-Aware</span> <span class="title-emphasis">Adaptive Speed Control</span></span> <span class="title-line">for Robot Manipulation</span></span>
+      </h1>
+      <div class="header-meta"><div class="byline">
+      <div class="authors" aria-label="Authors">{[authors.slice(0,5), authors.slice(5)].map(row => <div class="author-row">{row.map(author => <span>{author.name}<sup>{author.affiliations}</sup></span>)}</div>)}</div>
+      <div class="affiliations">{[affiliations.slice(0,3), affiliations.slice(3)].map((row,r) => <div class="affiliation-row">{row.map((name,i) => <span><sup>{r*3+i+1}</sup>{name}</span>)}</div>)}</div>
+      <p class="correspondence">† Corresponding authors</p>
+      </div><div class="resources">
+        <a class="resource-link" href={asset(project.paper)} target="_blank" rel="noopener"><Icon name="paper" size={18} />Paper</a>
+        {project.arxiv && project.arxiv !== project.paper && <a class="resource-link" href={project.arxiv} target="_blank" rel="noopener">arXiv</a>}
+        <a class="resource-link secondary" href="#real-demonstrations"><Icon name="camera" size={18} />Demos</a>
+        {project.code ? <a class="resource-link secondary" href={project.code} target="_blank" rel="noopener"><Icon name="code" size={18} />{project.codeLabel}</a> : <button class="resource-link secondary" type="button" disabled title="Code repository coming soon" aria-label="Code repository — coming soon"><Icon name="code" size={18} />Code</button>}
+      </div></div>
+    </header>
+
+    {project.comparisonVideo && <section class="wide comparison" id="demonstrations" aria-labelledby="comparison-title">
+      <h2 class="sr-only" id="comparison-title">{project.comparisonTitle}</h2>
+      <figure>
+        <video id="comparison-video" src={asset(project.comparisonVideo)} poster={asset(project.comparisonPoster)} controls playsinline preload="none" width="1920" height="1080" aria-label="Fixed and adaptive speed comparison on spoon-to-plate, fork-to-basket and bowl-to-box" aria-describedby="comparison-caption" />
+        <figcaption class="sr-only" id="comparison-caption">{project.comparisonCaption}</figcaption>
+      </figure>
+    </section>}
+
+    <PageNavigation />
+
+    <section class="overview-section wide" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <div class="abstract-copy">
+      <p>World–action models (WAMs) jointly learn robot actions and visual dynamics for manipulation. When trained through imitation, these models can learn to complete tasks successfully but still inherit the slow pace of demonstrations, prolonging task-completion time. Humans adapt their pace to the current task state, combining rapid movements with slower, precise adjustments to complete tasks quickly and successfully. Inspired by this ability, we aim to enable robots to adjust their execution speed during a task.</p>
+      <p>We present SpeedWAM, a framework for reducing task-completion time while maintaining high success rates through motion-aware adaptive speed control. We jointly train a speed-conditioned world–action model on action and video targets sampled from the same demonstrations at different time intervals. During execution, we first generate action chunks under different speed conditions, then compare their proposed motions using task context, including current robot state and execution history, to select one for execution.</p>
+      <p>On RoboTwin, SpeedWAM achieves an average 1.77× speedup in total task-completion time compared with unaccelerated execution of the same model. Compared with using the highest speed condition throughout the task, adaptive control improves success rate by 6.38 percentage points. On real robots, adaptive control achieves an average 1.67× speedup over unaccelerated execution and improves average success rate by 21.67 percentage points compared with using the highest speed condition throughout the task.</p>
+      </div>
+    </section>
+
+    {project.adaptiveVideo && <section class="wide adaptive-execution" id="real-demonstrations" aria-labelledby="demos-title">
+      <div class="section-heading"><h2 id="demos-title">Adaptive execution</h2></div>
+      <figure class="demo-video">
+        <video id="adaptive-video" src={asset(project.adaptiveVideo)} poster={asset(project.adaptivePoster)} controls playsinline preload="none" width="1920" height="1080" aria-label="Multi-view adaptive execution on bowl-to-box, spoon-to-plate and fork-to-basket" />
+      </figure>
+    </section>}
+
+    <section class="method-section" id="method" aria-labelledby="method-title">
+      <div class="wide section-heading"><h2 id="method-title">Method</h2></div>
+      <article class="wide method-stage training-stage" aria-labelledby="training-title">
+        <header class="method-copy">
+          <h3 id="training-title">Training</h3>
+          <p>Jointly train a speed-conditioned model on action and video targets sampled from the same demonstrations at different time intervals.</p>
+        </header>
+        <TrainingFigure />
+      </article>
+      <article class="wide method-stage deployment-stage" aria-labelledby="deployment-title">
+        <header class="method-copy">
+          <h3 id="deployment-title">Deployment</h3>
+          <p>Generate action chunks at multiple speeds, then select one using their proposed motions, task context and execution history.</p>
+        </header>
+        <DeploymentFigure />
+      </article>
+    </section>
+
+    <section class="wide" id="results" aria-labelledby="results-title">
+      <div class="section-heading"><h2 id="results-title">Results</h2></div>
+      <article class="results-block simulation-results" aria-labelledby="simulation-results-title">
+        <header class="results-block-header">
+          <div class="results-heading"><h3 id="simulation-results-title">RoboTwin</h3><p>50 tasks</p></div>
+          <dl class="result-highlights" aria-label="Adaptive execution on RoboTwin">
+            <div><dt>Adaptive success</dt><dd>92.72<span>%</span></dd></div>
+          </dl>
+        </header>
+        <TradeoffChart />
+      </article>
+      <article class="results-block real-world-results" aria-labelledby="real-world-results-title">
+        <header class="results-block-header">
+          <div class="results-heading"><h3 id="real-world-results-title">Real-world</h3><p>3 tasks</p></div>
+          <p class="results-takeaway">Higher success at similar completion time.</p>
+        </header>
+        <div class="real-results-table">
+          <table>
+            <caption class="sr-only">Average success rate and mean completion time across three real-robot tasks, comparing fixed 2× and adaptive execution of the same model.</caption>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Avg. success</th><th scope="col">Avg. time</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Fixed 2×</th><td>86.67<span class="metric-unit">%</span></td><td>14.85<span class="metric-unit"> s</span></td></tr>
+              <tr class="adaptive-row"><th scope="row">Adaptive</th><td><strong>95.00<span class="metric-unit">%</span></strong></td><td>14.54<span class="metric-unit"> s</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <MotionExamples />
+
+    <section class="text-section citation" id="citation" aria-labelledby="citation-title">
+      <div class="citation-heading"><h2 id="citation-title">BibTeX</h2><button class="copy-button" id="copy-citation"><Icon name="copy" size={16} /><span>Copy</span></button></div>
+      <pre id="citation-text"><code>{citation}</code></pre><span id="copy-status" class="sr-only" role="status"></span>
+    </section>
+  </main>
+  <footer class="text-section"><p>Website adapted from <a href="https://github.com/RomanHauksson/academic-project-astro-template" target="_blank" rel="noopener">Academic Project Astro Template</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p></footer>
+  <dialog id="figure-dialog" aria-labelledby="figure-dialog-caption"><div class="dialog-toolbar"><button class="close-button" id="close-figure" aria-label="Close enlarged figure"><Icon name="close" size={22} /></button></div><div class="dialog-image-wrap"><img id="dialog-image" src={asset('figures/method.png')} alt="" /></div><p id="figure-dialog-caption"></p></dialog>
+  <script src="../scripts/interactions.ts"></script>
+</body>
+</html>

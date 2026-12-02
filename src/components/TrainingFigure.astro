@@ -1,0 +1,35 @@
+---
+import { asset } from '../data/project';
+import StagedFigure from './StagedFigure.astro';
+
+// Current paper figure. The stepped split keeps the loss heading and expert
+// layers intact; connectors appear with their receiving stage.
+const stages = [
+  { name: 'supervision', path: 'M0 0H721V374H0Z', x: 0, y: 0, width: 721, height: 374, delay: 0, duration: 600 },
+  { name: 'conditioning', path: 'M721 0H1260V64H1291V374H721Z', x: 721, y: 0, width: 570, height: 374, delay: 700, duration: 700 },
+  { name: 'losses', path: 'M1260 0H1485.014173V374H1291V64H1260Z', x: 1260, y: 0, width: 225.014173, height: 374, delay: 1550, duration: 650 },
+];
+// Trace the actual vector connections. The two branches share a common stem;
+// short projection/modulation arrows are revealed with their existing modules.
+const flows = [
+  { path: 'M914 219H931', delay: 850, duration: 300, color: '#557766' },
+  { path: 'M931 219V148H947', delay: 1000, duration: 600, color: '#557766' },
+  { path: 'M931 219V290H947', delay: 1000, duration: 600, color: '#557766' },
+  { path: 'M1263 193V241', delay: 1400, duration: 500, color: '#849198' },
+  { path: 'M1369 148H1418V197', delay: 1850, duration: 700, color: '#849198' },
+  { path: 'M1369 290H1418V241', delay: 1850, duration: 700, color: '#849198' },
+  { path: 'M1436 219H1452', delay: 2300, duration: 350, color: '#849198' },
+];
+---
+
+<StagedFigure id="training" source={asset('figures/training.svg?v=20261202-paper')} width={1485.014173} height={374} stages={stages} flows={flows} figureClass="training-figure" label="Enlarge the training figure" caption="Multi-speed supervision, speed conditioning, and joint action–video training." alt="SpeedWAM training: action and video targets sampled at different intervals, a shared speed embedding conditioning the action and video experts, and joint training losses" />
+
+<style is:global>
+  /* Match the static arrows at every viewport size; keep deployment unchanged. */
+  .training-figure .staged-flow {
+    stroke-width: 1.6px;
+    vector-effect: none;
+    stroke-linecap: butt;
+    stroke-linejoin: round;
+  }
+</style>
